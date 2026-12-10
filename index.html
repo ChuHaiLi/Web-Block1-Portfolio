@@ -8,6 +8,8 @@
       content="Portfolio nhóm sinh viên - giới thiệu thành viên, dự án và lựa chọn công nghệ."
     />
     <title>BLOXKIDS Team | Group Portfolio</title>
+    <!-- Mark that JavaScript runs, so reveal animations only hide content when they can show it again. -->
+    <script>document.documentElement.classList.add("js");</script>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -21,10 +23,10 @@
       <nav class="navbar container" aria-label="Điều hướng chính">
         <a class="brand" href="#home" aria-label="BLOXKIDS Team - Trang chủ">
           <span class="brand-mark">B</span>
-          <span>BLOCK<span class="brand-accent">KIDS</span></span>
+          <span>BLOX<span class="brand-accent">KIDS</span></span>
         </a>
 
-        <button class="menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false">
+        <button class="menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="nav-links">
           <span></span><span></span><span></span>
         </button>
 
@@ -137,6 +139,14 @@
 
           <div class="members-grid" id="members-grid" aria-live="polite">
             <!-- Member cards are rendered from script.js -->
+            <noscript>
+              <ul class="noscript-members">
+                <li><strong>Lưu Chí Hải</strong> - Frontend Developer</li>
+                <li><strong>Trần Minh Triết</strong> - UI/UX &amp; Content</li>
+                <li><strong>Phan Quang Tiến</strong> - Developer &amp; Tester</li>
+              </ul>
+              <p>Bật JavaScript để xem hồ sơ chi tiết của từng thành viên.</p>
+            </noscript>
           </div>
         </div>
       </section>
@@ -317,8 +327,8 @@
     <!-- ===== FOOTER ===== -->
     <footer class="site-footer">
       <div class="container footer-content">
-        <a class="brand" href="#home"><span class="brand-mark">B</span><span>BLOCK<span class="brand-accent">KIDS</span></span></a>
-        <p>© <span id="current-year"></span> BLOXKIDS Team. Built with HTML, CSS &amp; JavaScript.</p>
+        <a class="brand" href="#home"><span class="brand-mark">B</span><span>BLOX<span class="brand-accent">KIDS</span></span></a>
+        <p>© <span id="current-year">2026</span> BLOXKIDS Team. Built with HTML, CSS &amp; JavaScript.</p>
       </div>
     </footer>
 

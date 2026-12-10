@@ -60,6 +60,8 @@ const menuToggle = document.querySelector(".menu-toggle");
 const navLinks = document.getElementById("nav-links");
 const scrollProgressBar = document.getElementById("scroll-progress-bar");
 let lastFocusedElement = null;
+// Everything outside the dialog; made inert while it is open so Tab and screen readers stay inside.
+const pageRegions = Array.from(document.body.children).filter((element) => element !== profileModal && element.tagName !== "SCRIPT");
 
 // ===== RENDER MEMBERS =====
 function renderMembers() {
@@ -150,6 +152,7 @@ function openMemberProfile(memberIndex) {
   profileModal.classList.add("is-open");
   profileModal.setAttribute("aria-hidden", "false");
   document.body.classList.add("modal-open");
+  pageRegions.forEach((element) => { element.inert = true; });
   document.querySelector(".modal-close").focus();
 }
 
@@ -160,6 +163,7 @@ function closeMemberProfile() {
   profileModal.classList.remove("is-open");
   profileModal.setAttribute("aria-hidden", "true");
   document.body.classList.remove("modal-open");
+  pageRegions.forEach((element) => { element.inert = false; });
   if (lastFocusedElement) lastFocusedElement.focus();
 }
 
@@ -175,8 +179,33 @@ profileModal.addEventListener("click", (event) => {
   if (event.target.closest("[data-close-modal]")) closeMemberProfile();
 });
 
+// Keep Tab / Shift+Tab cycling between the first and last focusable element of the open dialog.
+function trapFocusInModal(event) {
+  const focusable = profileModal.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])');
+  if (!focusable.length) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeMemberProfile();
+  if (event.key === "Tab" && profileModal.classList.contains("is-open")) {
+    trapFocusInModal(event);
+    return;
+  }
+  if (event.key !== "Escape") return;
+  if (profileModal.classList.contains("is-open")) {
+    closeMemberProfile();
+  } else if (navLinks.classList.contains("is-open")) {
+    closeMobileMenu();
+    menuToggle.focus();
+  }
 });
 
 // ===== MOBILE NAVIGATION =====

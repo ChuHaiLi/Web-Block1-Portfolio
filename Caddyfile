@@ -1,11 +1,27 @@
 # Caddyfile configuration for Web-Block1-Portfolio
-http://localhost:8080 {
-	# Set the root directory for serving files
+# Run from the project directory:  caddy run      Stop: Ctrl+C
+http://localhost:8080, http://127.0.0.1:8080 {
+	# Document root = project directory (the folder where `caddy run` is started)
 	root * .
 
-	# Enable static file server
-	file_server
+	# Static file server. Repository-internal files are hidden so they return 404:
+	# git history (.git), server config, Markdown docs and placeholder files.
+	file_server {
+		hide .git Caddyfile *.md .gitkeep evidence
+	}
 
 	# Compress responses with gzip and zstd for better performance
 	encode gzip zstd
+
+	# Print one access-log line per request in the terminal
+	log {
+		output stdout
+		format console
+	}
+
+	# Friendly 404 page instead of an empty body
+	handle_errors 404 {
+		rewrite * /404.html
+		file_server
+	}
 }
