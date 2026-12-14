@@ -1,20 +1,5 @@
-# Web-Block1-Portfolio
+# Local hosting with Caddy
 
-Static team portfolio website built with HTML5, CSS3, and Vanilla JavaScript.
+Run/stop instructions, server configuration, URL → file mapping and an observed request/response are in [README.md](README.md#run-and-stop-caddy).
 
-## Local Hosting with Caddy
-
-This project uses [Caddy](https://caddyserver.com/) as its local web server.
-
-### 1. Install Caddy
-- *Windows:* winget install CaddyServer.Caddy
-- *macOS:* brew install caddy
-- *Linux:* sudo apt install caddy
-
-### 2. Run Server
-Open a terminal in the project directory and run:
-caddy run
-
-### 3. Access Website
-Open your browser at:
-- *URL:* [http://localhost:8080](http://localhost:8080)
+Quick start: run `caddy run` in the project directory, open <http://localhost:8080>, and press `Ctrl+C` to stop.

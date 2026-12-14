@@ -61,18 +61,25 @@ const navLinks = document.getElementById("nav-links");
 const scrollProgressBar = document.getElementById("scroll-progress-bar");
 let lastFocusedElement = null;
 
+// Member data is inserted with innerHTML, so escape every value: safe even if the data later comes from a form or an API.
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+}
+// Everything outside the dialog; made inert while it is open so Tab and screen readers stay inside.
+const pageRegions = Array.from(document.body.children).filter((element) => element !== profileModal && element.tagName !== "SCRIPT");
+
 // ===== RENDER MEMBERS =====
 function renderMembers() {
   membersGrid.innerHTML = members.map((member, index) => `
     <article class="member-card reveal">
-      <div class="member-avatar ${member.avatarClass}">
-        <img src="${member.avatar}" alt="Ảnh đại diện của ${member.name}" />
+      <div class="member-avatar ${escapeHtml(member.avatarClass)}">
+        <img src="${escapeHtml(member.avatar)}" alt="Ảnh đại diện của ${escapeHtml(member.name)}" width="320" height="320" loading="lazy" decoding="async" />
       </div>
-      <p class="member-role">${member.role}</p>
-      <h3>${member.name}</h3>
-      <p class="member-description">${member.description}</p>
-      <ul class="skill-list" aria-label="Kỹ năng của ${member.name}">
-        ${member.skills.map((skill) => `<li>${skill}</li>`).join("")}
+      <p class="member-role">${escapeHtml(member.role)}</p>
+      <h3>${escapeHtml(member.name)}</h3>
+      <p class="member-description">${escapeHtml(member.description)}</p>
+      <ul class="skill-list" aria-label="Kỹ năng của ${escapeHtml(member.name)}">
+        ${member.skills.map((skill) => `<li>${escapeHtml(skill)}</li>`).join("")}
       </ul>
       <button class="profile-button" type="button" data-member-index="${index}">
         View Profile <span aria-hidden="true">→</span>
@@ -84,15 +91,15 @@ function renderMembers() {
 // Render a link only when contact information is public.
 function renderProfileContact(label, value, type) {
   if (value === "Not public") {
-    return `<span>${label}: Not public</span>`;
+    return `<span>${escapeHtml(label)}: Not public</span>`;
   }
 
   if (type === "email") {
-    return `<span>${label}: <a href="mailto:${value}">${value}</a></span>`;
+    return `<span>${escapeHtml(label)}: <a href="mailto:${escapeHtml(value)}">${escapeHtml(value)}</a></span>`;
   }
 
   const url = value.startsWith("http") ? value : `https://${value}`;
-  return `<span>${label}: <a href="${url}" target="_blank" rel="noreferrer">${value} ↗</a></span>`;
+  return `<span>${escapeHtml(label)}: <a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">${escapeHtml(value)} ↗</a></span>`;
 }
 
 // ===== OPEN MEMBER PROFILE =====
@@ -104,34 +111,34 @@ function openMemberProfile(memberIndex) {
   profileContent.innerHTML = `
     <div class="profile-content">
       <header class="profile-hero">
-        <div class="profile-avatar ${member.avatarClass}">
-          <img src="${member.avatar}" alt="Ảnh đại diện của ${member.name}" />
+        <div class="profile-avatar ${escapeHtml(member.avatarClass)}">
+          <img src="${escapeHtml(member.avatar)}" alt="Ảnh đại diện của ${escapeHtml(member.name)}" width="138" height="138" />
         </div>
         <div>
-          <p class="profile-role">${member.role}</p>
-          <h2 id="profile-name">${member.name}</h2>
-          <p class="student-id">MSSV: ${member.studentId}</p>
+          <p class="profile-role">${escapeHtml(member.role)}</p>
+          <h2 id="profile-name">${escapeHtml(member.name)}</h2>
+          <p class="student-id">MSSV: ${escapeHtml(member.studentId)}</p>
         </div>
       </header>
 
       <div class="profile-body">
         <section class="profile-section profile-wide">
           <h3>Giới thiệu ngắn</h3>
-          <p>${member.introduction}</p>
+          <p>${escapeHtml(member.introduction)}</p>
         </section>
         <section class="profile-section">
           <h3>Skills</h3>
           <div class="profile-skills">
-            ${member.skills.map((skill) => `<span>${skill}</span>`).join("")}
+            ${member.skills.map((skill) => `<span>${escapeHtml(skill)}</span>`).join("")}
           </div>
         </section>
         <section class="profile-section">
           <h3>Trách nhiệm trong nhóm</h3>
-          <ul>${member.responsibilities.map((item) => `<li>${item}</li>`).join("")}</ul>
+          <ul>${member.responsibilities.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
         </section>
         <section class="profile-section">
           <h3>Dự án tham gia</h3>
-          <ul>${member.projects.map((project) => `<li>${project}</li>`).join("")}</ul>
+          <ul>${member.projects.map((project) => `<li>${escapeHtml(project)}</li>`).join("")}</ul>
         </section>
         <section class="profile-section">
           <h3>Liên hệ</h3>
@@ -150,6 +157,7 @@ function openMemberProfile(memberIndex) {
   profileModal.classList.add("is-open");
   profileModal.setAttribute("aria-hidden", "false");
   document.body.classList.add("modal-open");
+  pageRegions.forEach((element) => { element.inert = true; });
   document.querySelector(".modal-close").focus();
 }
 
@@ -160,6 +168,7 @@ function closeMemberProfile() {
   profileModal.classList.remove("is-open");
   profileModal.setAttribute("aria-hidden", "true");
   document.body.classList.remove("modal-open");
+  pageRegions.forEach((element) => { element.inert = false; });
   if (lastFocusedElement) lastFocusedElement.focus();
 }
 
@@ -175,8 +184,33 @@ profileModal.addEventListener("click", (event) => {
   if (event.target.closest("[data-close-modal]")) closeMemberProfile();
 });
 
+// Keep Tab / Shift+Tab cycling between the first and last focusable element of the open dialog.
+function trapFocusInModal(event) {
+  const focusable = profileModal.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])');
+  if (!focusable.length) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeMemberProfile();
+  if (event.key === "Tab" && profileModal.classList.contains("is-open")) {
+    trapFocusInModal(event);
+    return;
+  }
+  if (event.key !== "Escape") return;
+  if (profileModal.classList.contains("is-open")) {
+    closeMemberProfile();
+  } else if (navLinks.classList.contains("is-open")) {
+    closeMobileMenu();
+    menuToggle.focus();
+  }
 });
 
 // ===== MOBILE NAVIGATION =====
