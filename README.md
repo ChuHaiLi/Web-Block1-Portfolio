@@ -34,6 +34,7 @@ Static team portfolio website built with HTML5, CSS3 and vanilla JavaScript, hos
 | Compression | `gzip`, `zstd` |
 | Access log | one line per request printed in the terminal |
 | Error page | `404.html` for missing resources |
+| Security headers | `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`; `Server` header removed |
 
 ## URL → file mapping
 
@@ -65,12 +66,20 @@ Content-Encoding: gzip
 Etag: "…-gzip"
 Last-Modified: …
 Vary: Accept-Encoding
-Server: Caddy
+Content-Security-Policy: default-src 'self'; …
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
 ```
 
 - The path `/style.css` is resolved to the file `./style.css`, and the `Content-Type` comes from its extension.
-- The file is 27,630 bytes on disk, and Caddy sends it gzip-compressed because the browser announced `Accept-Encoding: gzip`.
+- The file is 28,012 bytes on disk, and Caddy sends it gzip-compressed because the browser announced `Accept-Encoding: gzip`.
+- The security headers come from the `(security_headers)` snippet in the Caddyfile: the browser must not guess the MIME type, the page cannot be framed, and only scripts from this site (plus the two inline scripts, allowed by hash) may run.
 - On a normal (cached) reload, the browser sends `If-None-Match` with the ETag, and Caddy answers `304 Not Modified` without a body.
+
+## Testing evidence
+
+Narrow (375px) and wide (1440px) viewport screenshots, one bug that was found and fixed, and how an agent was used: [`evidence/responsive/README.md`](evidence/responsive/README.md).
 
 ## Public hosting
 
